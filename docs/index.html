@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="google-site-verification" content="wzmno-_BcvHb--L-OyyGJUMWuVsZs-AbMbqYKKn0HLs">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Native TTT — Tracking Hidden States in Video World Models</title>
-  <meta name="description" content="Native TTT updates a video model’s attention query weights at test time to track a hidden ball across 1,000 swaps. Explore the Shell Game experiment, code, checkpoints and dataset.">
-  <meta name="author" content="EthanWTL">
+  <title>Native TTT for Tracking Hidden States in Video World Models</title>
+  <meta name="description" content="Native TTT updates a video model’s attention query weights at test time to track a hidden ball across 1,000 swaps. Shell Game experiments, code, checkpoints and data.">
   <link rel="canonical" href="https://ethanwtl.github.io/native_ttt/">
   <link rel="icon" href="assets/ball.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/bulma.min.css">
   <link rel="stylesheet" href="assets/site.css">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Native TTT — Tracking Hidden States in Video World Models">
+  <meta property="og:title" content="Native TTT for Tracking Hidden States in Video World Models">
   <meta property="og:description" content="Can a video model follow a hidden ball through 1,000 swaps after training on at most five?">
   <meta property="og:url" content="https://ethanwtl.github.io/native_ttt/">
   <meta property="og:image" content="https://ethanwtl.github.io/native_ttt/assets/pointer.gif">
@@ -21,9 +21,8 @@
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Native TTT — Tracking Hidden States in Video World Models",
+    "name": "Native TTT for Tracking Hidden States in Video World Models",
     "url": "https://ethanwtl.github.io/native_ttt/",
-    "author": {"@type": "Person", "name": "EthanWTL", "url": "https://github.com/EthanWTL"},
     "citation": "https://arxiv.org/abs/2608.30692",
     "mainEntity": {
       "@type": "SoftwareSourceCode",
@@ -35,65 +34,85 @@
   </script>
   <script defer src="assets/rollout.js"></script>
 </head>
-<body id="top">
-  <header>
-    <a class="author external" rel="author" href="https://github.com/EthanWTL">EthanWTL</a>
-    <nav aria-label="Project">
-      <a href="#experiment">Experiment</a>
-      <a href="#results">Results</a>
-      <a class="external" href="https://github.com/EthanWTL/native_ttt#run-the-30-swap-demo">Run the demo</a>
+<body>
+  <header class="section">
+    <h1 class="title is-2">Native TTT for Tracking Hidden States <span>in Video World Models</span></h1>
+    <p class="credit">Based on the Shell Game experiment in
+      <a href="https://arxiv.org/abs/2608.30692"><cite>Can Video World Models Track Unobserved World States?</cite></a>
+    </p>
+    <nav aria-label="Project resources">
+      <a class="button is-rounded is-link is-light" href="https://github.com/EthanWTL/native_ttt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3 10 21"/></svg>
+        Code
+      </a>
+      <a class="button is-rounded is-link is-light" href="https://huggingface.co/EthanWTL81/native-ttt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.7 21 7v10l-9 5.3L3 17V7zM3 7l9 5.3L21 7m-9 5.3v10"/></svg>
+        Model
+      </a>
+      <a class="button is-rounded is-link is-light" href="https://huggingface.co/datasets/EthanWTL81/native-ttt-shellgame">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.5"/><path d="M3.5 5.5v13c0 4.6 17 4.6 17 0v-13m-17 6.5c0 4.6 17 4.6 17 0"/></svg>
+        Dataset
+      </a>
     </nav>
   </header>
 
-  <main>
-    <div class="hero">
-      <div>
-        <h1>Native TTT <span>Tracking hidden states in video world models</span></h1>
-        <p>We build on <a href="https://arxiv.org/abs/2608.30692">Shin et al.’s Shell Game</a> to ask whether a video model can track a hidden ball by updating its own attention query weights at test time.</p>
-        <div class="links">
-          <a class="external" href="https://github.com/EthanWTL/native_ttt">GitHub</a>
-          <a class="external" href="https://huggingface.co/EthanWTL81/native-ttt">Model</a>
-          <a class="external" href="https://huggingface.co/datasets/EthanWTL81/native-ttt-shellgame">Dataset</a>
+  <main class="container">
+    <section id="highlight">
+      <div class="heading-row">
+        <h2 class="title is-4">Highlight</h2>
+        <div id="controls" hidden>
+          <button id="toggle" type="button">Pause</button>
+          <button id="replay" type="button">Replay</button>
         </div>
       </div>
       <figure>
-        <img id="rollout" src="assets/pointer.gif" width="256" height="192" fetchpriority="high"
-          alt="The ball starts under the fourth cup. After 30 swaps, the model reveals it under the first cup.">
-        <figcaption>
-          <span>Model rollout · 30 swaps</span>
-          <div id="controls" hidden>
-            <button id="toggle" type="button">Pause</button>
-            <button id="replay" type="button">Replay</button>
+        <div class="rollouts">
+          <div>
+            <img src="assets/reference.gif" width="256" height="192"
+              alt="Reference video. The ball starts under the fourth cup and ends under the first.">
+            <span>Ground truth</span>
           </div>
+          <div>
+            <img src="assets/base.gif" width="256" height="192"
+              alt="The base diffusion transformer reveals the ball under the third cup.">
+            <span>Base DiT</span>
+          </div>
+          <div>
+            <img src="assets/pointer.gif" width="256" height="192"
+              alt="Native TTT correctly reveals the ball under the first cup.">
+            <span>Native TTT</span>
+          </div>
+        </div>
+        <figcaption>
+          <strong>Figure 1. Tracking a hidden ball through 30 swaps.</strong>
+          Both models see the same opening reveal and cover, then receive only the swap commands.
+          The ball starts under the fourth cup. The base diffusion transformer places it under the third cup at the end, while Native TTT correctly places it under the first.
         </figcaption>
       </figure>
-    </div>
+    </section>
 
-    <section id="experiment">
-      <h2>The experiment</h2>
-      <div>
-        <p>One of five identical cups hides a red ball. Move the ball to a different starting cup and replay the same swaps. The cups move exactly as before, but the ball has to end up somewhere else. Shin et al. (2026) use this controlled test in <a href="https://arxiv.org/abs/2608.30692"><cite>Can Video World Models Track Unobserved World States?</cite></a></p>
-        <p>We train on sequences of at most <strong>five swaps</strong>. At test time, the model sees the opening reveal and cover. From then on it receives only swap commands and generates the rest of the video. Can test-time training (TTT) keep track of the ball for <strong>1,000 swaps</strong>?</p>
-      </div>
+    <section id="abstract">
+      <h2 class="title is-4">Abstract</h2>
+      <p>Can a video world model track an object that it can no longer see? In the controlled Shell Game of <a href="https://arxiv.org/abs/2608.30692">Shin et al. (2026)</a>, changing the ball’s initial position leaves the motion of all five cups unchanged. A model must therefore remember where the ball started and update its position after each swap. We study whether the attention query weights of a video diffusion transformer can carry this state through test-time training (TTT). We train on sequences of at most five swaps. The resulting model generates the correct final reveal in 63 of 64 free rollouts of 30 swaps. A second model that regenerates its memory from its own predictions achieves 100% hidden-state readout accuracy across 17,984 probes in 64 rollouts of 1,000 swaps each.</p>
+    </section>
+
+    <section id="method">
+      <h2 class="title is-4">Method</h2>
+      <p><strong>State as a pointer.</strong> Each episode starts with the trained query projections. After each video chunk, a <a href="https://github.com/EthanWTL/native_ttt/blob/main/native_ttt/memory.py">learned delta rule</a> updates a subset of the query rows in each attention block. The next denoising step reads these weights through the usual attention operation. The size of the state stays fixed throughout the rollout.</p>
+      <p><strong>State consistency.</strong> Before writing a newly generated swap into memory, the model predicts what it would see if the cups were lifted. It writes this prediction into a fresh state, predicts the cups lowering again, and writes that prediction as well. It then commits the swap. This <a href="https://github.com/EthanWTL/native_ttt/blob/main/native_ttt/rollout.py">regeneration step</a> uses no ground-truth ball positions.</p>
     </section>
 
     <section id="results">
-      <h2>Results</h2>
-      <div>
-        <h3>State as a pointer</h3>
-        <p>The model writes each new observation into a small set of rows in its attention query weights. These rows act as a pointer to the ball. After 30 swaps, the model reveals the ball under the right cup in <a href="https://github.com/EthanWTL/native_ttt/blob/main/results/pointer_short.json"><strong>63 of 64 rollouts</strong></a>. The GIF shows the first test episode.</p>
+      <h2 class="title is-4">Main Results</h2>
+      <p><strong>30 swaps.</strong> We locate the ball in the final decoded video frame. The pointer model places it in the correct slot in <a href="https://github.com/EthanWTL/native_ttt/blob/main/results/pointer_short.json">63 of 64 episodes</a> (98.44%). Figure 1 shows the first test episode.</p>
+      <p><strong>1,000 swaps.</strong> We probe the regeneration model at 281 points in each rollout. Each probe branches from the current state and leaves the rollout unchanged. The one-step hidden-state readout is correct on <a href="https://github.com/EthanWTL/native_ttt/blob/main/results/regen_free.json">17,984 of 17,984 probes</a> (100%). Fully sampled reveals are correct on 17,978 probes (99.97%). At the final swap, both measures reach 64 of 64.</p>
+      <p>The two models use different base checkpoints and different numbers of adaptive query heads. These runs do not isolate the effect of regeneration.</p>
+    </section>
 
-        <h3>State consistency</h3>
-        <p>Before recording each swap, the second model imagines lifting and lowering the cups. It rebuilds its memory from these predictions. Across 64 rollouts of 1,000 swaps, we probed the hidden state 281 times per rollout. The model identified the correct cup on <a href="https://github.com/EthanWTL/native_ttt/blob/main/results/regen_free.json"><strong>all 17,984 probes</strong></a> (100%). When asked to generate a reveal, it got 17,978 right (99.97%).</p>
-        <a class="external" href="https://github.com/EthanWTL/native_ttt/blob/main/docs/evaluation.md#long-rollouts">How we measure accuracy</a>
-      </div>
+    <section id="reproduction">
+      <h2 class="title is-4">Reproducibility</h2>
+      <p>The release includes <a href="https://huggingface.co/datasets/EthanWTL81/native-ttt-shellgame">40,283 synthetic episodes</a>, precomputed Wan2.1 latents, and both model checkpoints. The repository provides the <a href="https://github.com/EthanWTL/native_ttt/blob/main/docs/data.md">data generation procedure</a>, a <a href="https://github.com/EthanWTL/native_ttt#run-the-30-swap-demo">30-swap demo</a>, and the <a href="https://github.com/EthanWTL/native_ttt/blob/main/docs/evaluation.md#long-rollouts">long-rollout evaluation protocol</a>.</p>
     </section>
   </main>
-
-  <footer>
-    <a class="external" href="https://github.com/EthanWTL/native_ttt/blob/main/docs/data.md">Generate the data</a>
-    <a class="external" href="https://github.com/EthanWTL/native_ttt/blob/main/docs/evaluation.md">Reproduce the results</a>
-    <a href="#top">Back to top ↑</a>
-  </footer>
 </body>
 </html>
