@@ -1,13 +1,13 @@
 # Native TTT
 
-[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)](https://huggingface.co/datasets/EthanWTL81/native-ttt-shellgame) [![Hugging Face Model](https://img.shields.io/badge/Hugging%20Face-Model-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)](https://huggingface.co/EthanWTL81/native-ttt)
+[![Project Page](https://img.shields.io/badge/Project%20Page-AC2A23?style=for-the-badge)](https://ethanwtl.github.io/native_ttt/) [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)](https://huggingface.co/datasets/EthanWTL81/native-ttt-shellgame) [![Hugging Face Model](https://img.shields.io/badge/Hugging%20Face-Model-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)](https://huggingface.co/EthanWTL81/native-ttt)
 
 Our work builds on the controlled Shell Game experiment in [*Can Video World Models Track Unobserved World States?*](https://arxiv.org/abs/2608.30692) by Shin et al. (2026). We chose their setup because it isolates what the model has to remember. If we hide the ball under a different cup and replay the same swaps, the cups move exactly as before, but the ball must end up somewhere else.
 
 Their results with test-time training (TTT) led us to ask whether a video model could use its own attention query weights as a pointer to the hidden ball. Could it keep that pointer accurate over much longer rollouts by rebuilding its memory from its own predictions?
 
 <p align="center">
-  <img src="assets/pointer.gif" width="384" alt="A generated Shell Game rollout. The ball starts under the fourth cup and appears under the first after 30 swaps.">
+  <img src="docs/assets/pointer.gif" width="384" alt="A generated Shell Game rollout. The ball starts under the fourth cup and appears under the first after 30 swaps.">
 </p>
 
 - **State as a pointer.** Test-time training on the DiT’s own query weights lets the model track which cup hides the ball. It gets **63 of 64** final reveals right after **30 swaps**, with no cross-chunk KV cache. The GIF shows the first test episode.
