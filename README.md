@@ -1,6 +1,8 @@
 # Native TTT
 
-Can a video model keep track of a ball it can no longer see? We give it the opening reveal, lower the cups, then ask it to generate every swap and the final reveal. The only information it receives after the opening is which two cups to swap.
+Our work builds on the controlled Shell Game experiment in [*Can Video World Models Track Unobserved World States?*](https://arxiv.org/abs/2608.30692) by Shin et al. (2026). We chose their setup because it isolates what the model has to remember. If we hide the ball under a different cup and replay the same swaps, the cups move exactly as before, but the ball must end up somewhere else.
+
+Their results with test-time training (TTT) led us to ask whether a video model could use its own attention query weights as a pointer to the hidden ball. Could it keep that pointer accurate over much longer rollouts by rebuilding its memory from its own predictions?
 
 <p align="center">
   <img src="assets/pointer.gif" width="384" alt="A generated Shell Game rollout. The ball starts under the fourth cup and appears under the first after 30 swaps.">
@@ -9,7 +11,7 @@ Can a video model keep track of a ball it can no longer see? We give it the open
 - **State as a pointer.** Test-time training on the DiT’s own query weights lets the model track which cup hides the ball. It gets **63 of 64** final reveals right after **30 swaps**, with no cross-chunk KV cache. The GIF shows the first test episode.
 - **State consistency.** Before writing each swap, the model imagines lifting and lowering the cups and rebuilds its memory from those predictions. Across **1,000 swaps**, it achieves **100% hidden-state readout accuracy** on 64 free rollouts (17,984/17,984 probes). Sampled reveals score 99.97%.
 
-Both models train on at most five swaps. See the [evaluation protocol and recorded results](docs/evaluation.md) for the distinction between a memory read and a sampled reveal.
+Both models train on at most five swaps. At test time, we show the model the opening reveal and cover. Given only the swap commands from then on, it generates the rest of the video. See the [evaluation protocol and recorded results](docs/evaluation.md) for the distinction between a memory read and a sampled reveal.
 
 ## Run it
 
@@ -54,4 +56,4 @@ The [regeneration step](native_ttt/rollout.py) uses two one-step predictions to 
 
 ## Acknowledgments
 
-The task follows [Can Video World Models Track Unobserved World States?](https://arxiv.org/abs/2608.30692). The renderer adapts [Tiedong Liu and Wee Sun Lee’s Shell Game](https://github.com/liutiedong/shellgame). See [third-party notices](THIRD_PARTY.md).
+The renderer adapts [Tiedong Liu and Wee Sun Lee’s Shell Game](https://github.com/liutiedong/shellgame). See [third-party notices](THIRD_PARTY.md).
