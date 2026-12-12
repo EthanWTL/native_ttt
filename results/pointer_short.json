@@ -1,0 +1,16 @@
+{
+  "recipe": "pointer",
+  "steps": 50,
+  "episodes": 64,
+  "batch": 16,
+  "accuracy": {
+    "n05_tf": 1.0,
+    "n05_free": 1.0,
+    "n10_tf": 1.0,
+    "n10_free": 1.0,
+    "n20_tf": 0.984375,
+    "n20_free": 1.0,
+    "n30_tf": 0.96875,
+    "n30_free": 0.984375
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "native-ttt-renderer",
+  "private": true,
+  "dependencies": {
+    "mp4-muxer": "5.1.0",
+    "three": "0.165.0"
+  }
+}
