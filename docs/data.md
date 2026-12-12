@@ -1,8 +1,25 @@
-# Building Shell Game
+# Shell Game data
+
+## Download the training latents
+
+The [Hugging Face dataset](https://huggingface.co/datasets/EthanWTL81/native-ttt-shellgame) contains the original MP4 videos, precomputed Wan2.1 latents and episode metadata. Training only needs the latent archives and metadata (36.3 GB to download, about 73 GB with both archives and extracted files). After installing [requirements.txt](../requirements.txt), run these commands from the repository root.
+
+```bash
+hf download EthanWTL81/native-ttt-shellgame --repo-type dataset --local-dir data \
+  --include 'ShellGame/train/meta.jsonl' 'ShellGame/train/latents-*.tar' \
+            'ShellGameCurr/train/meta.jsonl' 'ShellGameCurr/train/latents-*.tar'
+for archive in data/ShellGame/train/latents-*.tar data/ShellGameCurr/train/latents-*.tar; do
+  tar -xf "$archive" -C data
+done
+```
+
+Each archive preserves the directory structure relative to `data/`. For the test splits, follow the [30-swap demo](../README.md#run-the-30-swap-demo) and [long evaluation](evaluation.md#long-rollouts). The [dataset card](https://huggingface.co/datasets/EthanWTL81/native-ttt-shellgame#full-download) includes full download and checksum commands.
+
+## Generate the data locally
 
 The renderer drives headless Chromium over a temporary loopback server. Install the pinned JavaScript modules with `npm ci --prefix datagen`. Chromium needs WebGL and WebCodecs with VP9 support. Set `CHROME` or pass `--chrome /path/to/chromium` if the browser is outside your search path. The Python dependencies are in [requirements.txt](../requirements.txt).
 
-## A five-video check
+### A five-video check
 
 Run these commands from the repository root. They produce one episode at each length from zero to four swaps. Use a separate directory for this check so the full dataset has its own metadata.
 
@@ -14,7 +31,7 @@ python -m datagen.encode --root data/preview --sets ShellGameCurr --batch 1 --de
 
 The encoder checks the frame count and the ball positions in the opening and final reveals. The first encode downloads just the VAE from [Wan2.1](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers). To use a local Diffusers directory containing `vae/`, pass `--vae /path/to/model` to the encoder and short evaluation.
 
-## Full dataset
+### Full dataset
 
 Allow about 60 GiB for the videos, latents and metadata, plus space for the VAE and training checkpoints. The full render can take hours. The three sets share one parent directory, which defaults to `data/`.
 

@@ -4,9 +4,10 @@ All commands run from the repository root. The default data directory is `data/`
 
 ## One example with pretrained weights
 
-With the pointer checkpoint you can run the first test episode without building the training set. The following example uses a separate scratch directory and one GPU.
+The [README demo](../README.md#run-the-30-swap-demo) uses precomputed latents. To render just the first test episode yourself, install Chromium and the renderer dependencies as described in the [data guide](data.md). The following example uses a separate scratch directory and one GPU.
 
 ```bash
+hf download EthanWTL81/native-ttt pointer.safetensors --local-dir release
 python -m datagen.generate --root data/demo --test-only 30 --limit 1 --workers 1 \
   --chrome-args="--use-angle=swiftshader --enable-unsafe-swiftshader"
 python -m datagen.encode --root data/demo --sets ShellGame --batch 1
@@ -37,9 +38,18 @@ Use `--base` to supply a different base EMA, `--out` to select a run directory o
 
 ## Short rollouts
 
+For all four evaluation lengths, download the two checkpoints and test latents. Remove the `--ckpt` options to use the locally trained EMAs instead.
+
 ```bash
-python -m native_ttt.evaluate --recipe pointer --save-example
-python -m native_ttt.evaluate --recipe regen
+hf download EthanWTL81/native-ttt pointer.safetensors regen.safetensors --local-dir release
+for n in 05 10 20 30; do
+  split="ShellGame/test/n$n"
+  hf download EthanWTL81/native-ttt-shellgame "$split/meta.jsonl" "$split/latents-000.tar" \
+    --repo-type dataset --local-dir data
+  tar -xf "data/$split/latents-000.tar" -C data
+done
+python -m native_ttt.evaluate --recipe pointer --ckpt release/pointer.safetensors --save-example
+python -m native_ttt.evaluate --recipe regen --ckpt release/regen.safetensors
 python tools/make_gif.py outputs/pointer/n30_free.npz
 ```
 
@@ -49,9 +59,18 @@ At 5, 10, 20 and 30 swaps, the [pointer run](../results/pointer_short.json) gets
 
 ## Long rollouts
 
+The long experiment uses the [regeneration checkpoint](https://huggingface.co/EthanWTL81/native-ttt) and two splits. The 30-swap split supplies scoring templates and the 1,000-swap split supplies the test episodes. The commands below also work in a fresh checkout after installing the Python dependencies.
+
 ```bash
-python -m native_ttt.long_eval --recipe regen --mode free
-python -m native_ttt.long_eval --recipe regen --mode tf
+hf download EthanWTL81/native-ttt regen.safetensors --local-dir release
+hf download EthanWTL81/native-ttt-shellgame --repo-type dataset --local-dir data \
+  --include 'ShellGame/test/n30/meta.jsonl' 'ShellGame/test/n30/latents-*.tar' \
+            'ShellGameLong/test/n1000/meta.jsonl' 'ShellGameLong/test/n1000/latents-*.tar'
+for archive in data/ShellGame/test/n30/latents-*.tar data/ShellGameLong/test/n1000/latents-*.tar; do
+  tar -xf "$archive" -C data
+done
+python -m native_ttt.long_eval --recipe regen --ckpt release/regen.safetensors --mode free
+python -m native_ttt.long_eval --recipe regen --ckpt release/regen.safetensors --mode tf
 ```
 
 To run the four shards concurrently, replace `python` with `torchrun --standalone --nproc_per_node=4`. The default evaluation runs four batches of 16 episodes with seeds 0, 1, 2 and 3, even on a single GPU. Each swap and sampled reveal uses 20 Euler steps. For a quick check, add `--num 1 --max-k 5 --steps 2`. Smaller settings change the protocol.

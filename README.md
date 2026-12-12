@@ -1,5 +1,7 @@
 # Native TTT
 
+[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-Dataset-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)](https://huggingface.co/datasets/EthanWTL81/native-ttt-shellgame) [![Hugging Face Model](https://img.shields.io/badge/Hugging%20Face-Model-FFD21E?style=for-the-badge&logo=huggingface&logoColor=FFD21E)](https://huggingface.co/EthanWTL81/native-ttt)
+
 Our work builds on the controlled Shell Game experiment in [*Can Video World Models Track Unobserved World States?*](https://arxiv.org/abs/2608.30692) by Shin et al. (2026). We chose their setup because it isolates what the model has to remember. If we hide the ball under a different cup and replay the same swaps, the cups move exactly as before, but the ball must end up somewhere else.
 
 Their results with test-time training (TTT) led us to ask whether a video model could use its own attention query weights as a pointer to the hidden ball. Could it keep that pointer accurate over much longer rollouts by rebuilding its memory from its own predictions?
@@ -13,40 +15,37 @@ Their results with test-time training (TTT) led us to ask whether a video model 
 
 Both models train on at most five swaps. At test time, we show the model the opening reveal and cover. Given only the swap commands from then on, it generates the rest of the video. See the [evaluation protocol and recorded results](docs/evaluation.md) for the distinction between a memory read and a sampled reveal.
 
-## Run it
+## Run the 30-swap demo
 
-Use Python 3.11 and a CUDA build of PyTorch 2.8 for training. The renderer needs Node.js, npm and Chromium. The [data guide](docs/data.md) includes a five-video check and the full generation commands.
+Use Python 3.11 and a CUDA build of PyTorch 2.8. The demo downloads the pointer checkpoint and the 30-swap test latents (1.07 GB total). The first run also downloads the [Wan2.1 VAE](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers) to decode the video.
 
 ```bash
 git clone https://github.com/EthanWTL/native_ttt.git
 cd native_ttt
 python -m pip install -r requirements.txt
-npm ci --prefix datagen
-python -m unittest discover -s tests
+hf download EthanWTL81/native-ttt pointer.safetensors --local-dir release
+hf download EthanWTL81/native-ttt-shellgame \
+  ShellGame/test/n30/meta.jsonl ShellGame/test/n30/latents-000.tar --repo-type dataset --local-dir data
+tar -xf data/ShellGame/test/n30/latents-000.tar -C data
+python -m native_ttt.evaluate --recipe pointer --ckpt release/pointer.safetensors \
+  --swaps 30 --num 16 --modes free --save-example
+python tools/make_gif.py outputs/pointer/n30_free.npz
 ```
 
-Generate the videos and encode them with the [Wan2.1 VAE](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers). The dataset is synthetic and can be built locally.
+The GIF is saved to `outputs/pointer.gif`. See the [reproduction guide](docs/evaluation.md) for the full 64-episode evaluation and the [1,000-swap experiment](docs/evaluation.md#long-rollouts).
 
-```bash
-python -m datagen.generate --chrome-args="--use-angle=swiftshader --enable-unsafe-swiftshader"
-python -m datagen.encode
-```
+## Train from scratch
 
-Train the base once, then choose either [Q-TTT recipe](native_ttt/config.py). The commands below use the original global batch sizes.
+Follow the [data guide](docs/data.md) to download the training latents or render and encode the videos locally. Train the base once, then choose either [Q-TTT recipe](native_ttt/config.py).
 
 ```bash
 torchrun --standalone --nproc_per_node=2 -m native_ttt.train --recipe base
 
-# 30 swaps
 python -m native_ttt.train --recipe pointer
-python -m native_ttt.evaluate --recipe pointer --swaps 30 --modes free --save-example
-
-# 1,000 swaps
 torchrun --standalone --nproc_per_node=2 -m native_ttt.train --recipe regen
-python -m native_ttt.long_eval --recipe regen --mode free
 ```
 
-With pretrained weights, skip training and pass `--ckpt path/to/weights.safetensors` to the matching evaluation command. The [reproduction guide](docs/evaluation.md) covers checkpoints, multi-GPU evaluation and GIF export.
+Run the CPU tests with `python -m unittest discover -s tests`.
 
 ## How the memory works
 
